@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Passenger Satisfaction Prediction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        /* Styles for our star rating system */
+        .star-rating .star {
+            cursor: pointer;
+            color: #d1d5db; /* Gray color for empty stars */
+            font-size: 1.75rem;
+            transition: color 0.2s;
+        }
+        .star-rating .star:hover,
+        .star-rating .star.selected {
+            color: #f59e0b; /* Amber color for selected/hovered stars */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <div class="bg-white rounded-2xl shadow-lg p-6 md:p-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-2">Airline Passenger Satisfaction</h1>
+            <p class="text-center text-gray-500 mb-8">Enter passenger details to predict satisfaction.</p>
+
+            <form action="{{ url_for('predict') }}" method="post">
+                <div class="grid-container">
+
+                    <!-- Column 1: Passenger Info -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 border-b pb-2">Passenger Info</h3>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Customer Type</label>
+                            <select name="Customer Type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"><option>Loyal Customer</option><option>Disloyal Customer</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Age</label>
+                            <input type="number" name="Age" placeholder="e.g., 35" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Gender</label>
+                            <select name="Gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"><option>Female</option><option>Male</option></select>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Flight Details -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 border-b pb-2">Flight Details</h3>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Type of Travel</label>
+                            <select name="Type of Travel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"><option>Business travel</option><option>Personal Travel</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Class</label>
+                            <select name="Class" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"><option>Business</option><option>Eco</option><option>Eco Plus</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Flight Distance</label>
+                            <input type="number" name="Flight Distance" placeholder="e.g., 1500" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">Departure Delay (mins)</label>
+                            <input type="number" name="Departure Delay in Minutes" value="0" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">Arrival Delay (mins)</label>
+                            <input type="number" name="Arrival Delay in Minutes" value="0" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                    </div>
+
+                    <!-- Column 3 & 4: Service Ratings (0-5) with Stars -->
+                    <div class="space-y-4 md:col-span-2">
+                        <h3 class="text-lg font-semibold text-gray-800 border-b pb-2">Service Ratings (Click to Rate)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                            
+                            <!-- Example of a single star rating element -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Inflight wifi service</label>
+                                <!-- This hidden input sends the actual number to the backend -->
+                                <input type="hidden" name="Inflight wifi service" value="3">
+                                <!-- These are the visible stars -->
+                                <div class="star-rating mt-1" data-rating-for="Inflight wifi service">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Repeat for all other rating inputs -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Departure/Arrival time convenient</label>
+                                <input type="hidden" name="Departure/Arrival time convenient" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Departure/Arrival time convenient">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Ease of Online booking</label>
+                                <input type="hidden" name="Ease of Online booking" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Ease of Online booking">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                             <div>
+                                <label class="block text-sm font-medium text-gray-700">Gate location</label>
+                                <input type="hidden" name="Gate location" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Gate location">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Food and drink</label>
+                                <input type="hidden" name="Food and drink" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Food and drink">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Online boarding</label>
+                                <input type="hidden" name="Online boarding" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Online boarding">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Seat comfort</label>
+                                <input type="hidden" name="Seat comfort" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Seat comfort">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Inflight entertainment</label>
+                                <input type="hidden" name="Inflight entertainment" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Inflight entertainment">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">On-board service</label>
+                                <input type="hidden" name="On-board service" value="3">
+                                <div class="star-rating mt-1" data-rating-for="On-board service">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Leg room service</label>
+                                <input type="hidden" name="Leg room service" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Leg room service">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Baggage handling</label>
+                                <input type="hidden" name="Baggage handling" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Baggage handling">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Checkin service</label>
+                                <input type="hidden" name="Checkin service" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Checkin service">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Inflight service</label>
+                                <input type="hidden" name="Inflight service" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Inflight service">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cleanliness</label>
+                                <input type="hidden" name="Cleanliness" value="3">
+                                <div class="star-rating mt-1" data-rating-for="Cleanliness">
+                                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700">
+                        Predict Satisfaction
+                    </button>
+                </div>
+            </form>
+
+            {% if prediction_text %}
+            <div id="result" class="mt-8 text-center p-4 rounded-lg 
+                {% if 'Satisfied' in prediction_text %} bg-green-100 text-green-800 
+                {% else %} bg-red-100 text-red-800 {% endif %}">
+                <h2 class="text-2xl font-semibold">{{ prediction_text }}</h2>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- The JavaScript that makes the stars interactive -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Find all the star rating containers
+            const starContainers = document.querySelectorAll('.star-rating');
+
+            // Function to set the initial state of stars based on the hidden input's value
+            function setInitialStars(container) {
+                const ratingValue = container.previousElementSibling.value;
+                const stars = container.querySelectorAll('.star');
+                stars.forEach(star => {
+                    if (star.dataset.value <= ratingValue) {
+                        star.classList.add('selected');
+                    } else {
+                        star.classList.remove('selected');
+                    }
+                });
+            }
+
+            starContainers.forEach(container => {
+                // Set the default 3 stars when the page loads
+                setInitialStars(container);
+
+                // Add a click event listener to each star
+                container.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('star')) {
+                        const value = e.target.dataset.value;
+                        const ratingInput = container.previousElementSibling; // This is the hidden input
+                        
+                        // Update the hidden input's value
+                        ratingInput.value = value;
+
+                        // Update the visual appearance of the stars
+                        const stars = container.querySelectorAll('.star');
+                        stars.forEach(star => {
+                            if (star.dataset.value <= value) {
+                                star.classList.add('selected');
+                            } else {
+                                star.classList.remove('selected');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
